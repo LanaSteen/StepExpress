@@ -1,0 +1,46 @@
+﻿using Microsoft.EntityFrameworkCore;
+using StepExpress.Domain.Interfaces;
+using StepExpress.Domain.Models.Entities;
+using StepExpress.Infrastructure.Data;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace StepExpress.Infrastructure.Repositories
+{
+	public class DriverRepository : IDriverRepository
+	{
+
+		private readonly StepExpressDbContext _context;
+		public DriverRepository(StepExpressDbContext context)
+		{
+			_context = context;
+		}
+
+		public async Task<ICollection<Driver>> GetAllDriversAsync()
+		{
+			return await _context.Drivers.ToListAsync();
+		}
+
+		public async Task<Driver> GetDriverByIdAsync(int id)
+		{
+			return await _context.Drivers.FindAsync(id);
+		}
+
+		public async Task CreateDriverAsync(Driver driver)
+		{
+			await _context.Drivers.AddAsync(driver);
+		}
+
+		public void UpdateDriver(Driver driver)
+		{
+			_context.Drivers.Update(driver);
+		}
+
+		public void DeleteDriver(Driver driver)
+		{
+			driver.IsActive = false;
+			_context.Drivers.Update(driver);
+		}
+	}
+}

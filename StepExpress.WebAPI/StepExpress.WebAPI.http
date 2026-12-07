@@ -1,0 +1,6 @@
+@StepExpress.WebAPI_HostAddress = http://localhost:5189
+
+GET {{StepExpress.WebAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

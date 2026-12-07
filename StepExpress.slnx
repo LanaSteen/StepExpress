@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="StepExpress.Application/StepExpress.Application.csproj" />
+  <Project Path="StepExpress.Domain/StepExpress.Domain.csproj" />
+  <Project Path="StepExpress.Infrastructure/StepExpress.Infrastructure.csproj" />
+  <Project Path="StepExpress.WebAPI/StepExpress.WebAPI.csproj" />
+</Solution>
