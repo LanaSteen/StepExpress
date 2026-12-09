@@ -41,11 +41,16 @@ namespace StepExpress.WebAPI
 
 			builder.Services.AddScoped<IDriverService, DriverService>();
 
+			builder.Services.AddScoped<ITruckRepository, TruckRepository>();
+
+			builder.Services.AddScoped<ITruckService, TruckService>();
+
 			builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 			builder.Services.AddAutoMapper( cf =>
 			{
 				  cf.AddProfile<DriverProfile>();
+				  cf.AddProfile<TruckProfile>();
 			});
 
 			//////////////////

@@ -32,7 +32,7 @@ namespace StepExpress.Infrastructure.Repositories
 			await _context.Trucks.AddAsync(truck);
 		}
 
-		public void UpdateTruck(Truck truck)
+		public void UpdateTruck( Truck truck)
 		{
 			_context.Trucks.Update(truck);
 		}
