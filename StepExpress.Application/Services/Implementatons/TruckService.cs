@@ -70,10 +70,13 @@ namespace StepExpress.Application.Services.Implementatons
 			{
 				throw new KeyNotFoundException($"Truck with ID {id} not found.");
 			}
-			
 
-			var truck = _mapper.Map<Truck>(updateTruckDTO);
-			truck.Id = id;
+
+			//var truck = _mapper.Map<Truck>(updateTruckDTO);
+			//truck.Id = id;
+			//_truckRepository.UpdateTruck(truck);
+
+			var truck = _mapper.Map(updateTruckDTO, existingTruck);
 			_truckRepository.UpdateTruck(truck);
 			await _unitOfWork.SaveChangesAsync();
 		}
