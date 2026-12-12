@@ -1,0 +1,14 @@
+﻿using Microsoft.AspNetCore.Identity;
+using StepExpress.Domain.Models.DTOs.UserDTOs;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace StepExpress.Application.Services.Interfaces
+{
+	public interface IAuthService
+	{
+		Task<IdentityResult> RegisterUserAsync(RegisterDTO user, string password);
+		Task<bool> LoginUser(LoginDTO loginDto);
+	}
+}

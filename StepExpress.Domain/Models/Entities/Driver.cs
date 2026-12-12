@@ -17,6 +17,14 @@ namespace StepExpress.Domain.Models.Entities
 		public bool IsActive { get; set; }
 
 		public ICollection<Route> Routes { get; set; }
+
+
+		///todo migration  is not done
+
+
+		//public int UserId { get; set; } // fk 
+
+		//public ApplicationUser User { get; set; }  // navigation property
 		/// many truck
 
 	}
