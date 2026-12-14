@@ -1,5 +1,8 @@
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using StepExpress.Application.Profiles;
 using StepExpress.Application.Services.Implementatons;
 using StepExpress.Application.Services.Interfaces;
@@ -8,6 +11,7 @@ using StepExpress.Domain.Models.Entities;
 using StepExpress.Infrastructure;
 using StepExpress.Infrastructure.Data;
 using StepExpress.Infrastructure.Repositories;
+using System.Text;
 
 namespace StepExpress.WebAPI
 {
@@ -27,7 +31,36 @@ namespace StepExpress.WebAPI
 
 			/////////////////////+ swagger
 			builder.Services.AddEndpointsApiExplorer();
-			builder.Services.AddSwaggerGen();
+			//builder.Services.AddSwaggerGen();
+			/////  added for auth
+			builder.Services.AddSwaggerGen(options =>
+			{
+				options.SwaggerDoc("v1", new OpenApiInfo
+				{
+					Title = "StepExpress API",
+					Version = "v1"
+				});
+				options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+				{
+					In = ParameterLocation.Header,
+					Description = "Please enter a valid token",
+					Name = "Authorization",
+					Type = SecuritySchemeType.Http,
+					BearerFormat = "JWT",
+					Scheme = "Bearer"
+				});
+				options.AddSecurityRequirement(document =>
+
+					new OpenApiSecurityRequirement
+					{
+						[new OpenApiSecuritySchemeReference(
+							 "Bearer",
+							 document)] = []
+					});
+
+			});
+
+
 
 			////////////////////  ++ context
 			builder.Services.AddDbContext<StepExpressDbContext>(options =>
@@ -64,11 +97,48 @@ namespace StepExpress.WebAPI
 				  cf.AddProfile<DriverProfile>();
 				  cf.AddProfile<TruckProfile>();
 				  cf.AddProfile<RouteProfile>();
+				  cf.AddProfile<UserProfile>();
 			});
 
-			//////////////////
+			////// added for jwt validation
+			var jwtKey = builder.Configuration["Jwt:Key"];
+			builder.Services.AddAuthentication(options =>
+			{
+				options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+				options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+			}).AddJwtBearer(options =>
+			{
+				options.TokenValidationParameters = new TokenValidationParameters
+				{
+					ValidateIssuer = true,
+					ValidateAudience = true,
+					ValidateLifetime = true,
+					ValidateIssuerSigningKey = true,
+					ValidIssuer = builder.Configuration["Jwt:Issuer"],
+					ValidAudience = builder.Configuration["Jwt:Audience"],
+					IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+				};
+			});
 
-			var app = builder.Build();
+			///////////  cors +
+			builder.Services.AddCors(options =>
+
+				options.AddPolicy("AllowAll", policy =>
+				{
+					policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+				})
+			);
+
+				//////////////////
+
+				var app = builder.Build();
+
+			//// for frontend 
+			app.UseDefaultFiles();
+			app.UseStaticFiles();
+			app.UseHttpsRedirection();
+		
+
 
 			// Configure the HTTP request pipeline.
 			if (app.Environment.IsDevelopment())
@@ -80,9 +150,10 @@ namespace StepExpress.WebAPI
 
 			app.UseHttpsRedirection();
 
+			///// added for auth
+			app.UseAuthentication();
+			/////
 			app.UseAuthorization();
-
-
 			app.MapControllers();
 
 			app.Run();

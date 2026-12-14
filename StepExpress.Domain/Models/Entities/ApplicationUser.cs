@@ -9,5 +9,6 @@ namespace StepExpress.Domain.Models.Entities
 	public class ApplicationUser : IdentityUser
 	{
 
+
 	}
 }

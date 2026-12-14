@@ -30,12 +30,12 @@ namespace StepExpress.WebAPI.Controllers
 		[HttpPost]
 		public async Task<IActionResult> Login(LoginDTO loginDTO)
 		{
-			var isSuccessful = await _authService.LoginUser(loginDTO);
-			if (!isSuccessful)
+			var authResponse = await _authService.LoginUser(loginDTO);
+			if (authResponse.Token == null)
 			{
-				return Unauthorized();
+				return Unauthorized(authResponse.Message);
 			}
-			return Ok();
+			return Ok(authResponse);
 		}	
 	}
 }

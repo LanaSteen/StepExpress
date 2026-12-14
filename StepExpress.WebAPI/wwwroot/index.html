@@ -1,0 +1,1751 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StepExpress | Fleet & Logistics Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Main Layout Wrapper -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+            <!-- Brand Logo -->
+            <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
+                        <i class="fa-solid fa-truck-fast text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-white text-lg tracking-tight block leading-none">StepExpress</span>
+                        <span class="text-[11px] text-indigo-400 font-medium tracking-wider uppercase">Fleet Control v1</span>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Operations</p>
+
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span>Dashboard & Weather</span>
+                </button>
+
+                <button onclick="switchTab('drivers')" data-tab="drivers" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-id-card w-5 text-center"></i>
+                        <span>Drivers</span>
+                    </div>
+                    <span id="nav-count-drivers" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <button onclick="switchTab('trucks')" data-tab="trucks" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-truck w-5 text-center"></i>
+                        <span>Trucks Fleet</span>
+                    </div>
+                    <span id="nav-count-trucks" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <button onclick="switchTab('routes')" data-tab="routes" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-route w-5 text-center"></i>
+                        <span>Dispatch Routes</span>
+                    </div>
+                    <span id="nav-count-routes" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <div class="pt-4 mt-4 border-t border-slate-800">
+                    <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">System & Security</p>
+                    <button onclick="openAuthModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                        <i class="fa-solid fa-shield-halved w-5 text-center text-emerald-400"></i>
+                        <span>Auth & JWT Token</span>
+                    </button>
+                    <button onclick="toggleInspector()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                        <i class="fa-solid fa-terminal w-5 text-center text-amber-400"></i>
+                        <span>API Inspector</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Connection Status Card in Sidebar -->
+            <div class="p-4 m-3 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-slate-400">Environment</span>
+                    <span id="sidebar-mode-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        Demo Mode
+                    </span>
+                </div>
+                <p id="sidebar-url-display" class="text-xs font-mono text-slate-300 truncate mb-2.5" title="https://localhost:7001">https://localhost:7001</p>
+                <button onclick="toggleDemoMode()" id="sidebar-toggle-mode-btn" class="w-full py-1.5 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium text-white transition-colors">
+                    Switch to Live API
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- Top Configuration & Connection Header -->
+            <header class="bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-6 py-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <!-- Left: Mobile Menu & Page Title -->
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                            <i class="fa-solid fa-bars text-lg"></i>
+                        </button>
+                        <div>
+                            <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900">Operations Overview</h1>
+                            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Real-time fleet telemetry, weather advisories & dispatch metrics</p>
+                        </div>
+                    </div>
+
+                    <!-- Right: API Base URL, Presets & Auth Controls -->
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <!-- Base URL Selector & Input -->
+                        <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                            <span class="pl-2.5 pr-1.5 text-xs font-semibold text-slate-500 hidden md:inline">API:</span>
+                            <input type="text" id="api-base-url" value="https://localhost:7001" onchange="updateBaseUrl(this.value)"
+                                   class="bg-white text-xs font-mono text-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-36 sm:w-48"
+                                   placeholder="https://localhost:7001">
+                            <select id="url-presets" onchange="applyUrlPreset(this.value)" aria-label="API URL Presets"
+                                    class="bg-transparent text-xs text-slate-600 font-medium px-2 py-1.5 focus:outline-none cursor-pointer">
+                                <option value="https://localhost:7001">:7001 (HTTPS)</option>
+                                <option value="http://localhost:5000">:5000 (HTTP)</option>
+                                <option value="http://localhost:5184">:5184 (Kestrel)</option>
+                            </select>
+                        </div>
+
+                        <!-- Demo Mode Switch Pill -->
+                        <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-100 hover:bg-slate-200/70 px-3 py-1.5 rounded-xl border border-slate-200 transition-colors">
+                            <input type="checkbox" id="demo-mode-checkbox" checked onchange="setDemoMode(this.checked)" class="sr-only peer">
+                            <div class="relative w-8 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-amber-500"></div>
+                            <span class="text-xs font-semibold text-slate-700">Mock Mode</span>
+                        </label>
+
+                        <!-- Auth Status Button -->
+                        <button onclick="openAuthModal()" id="header-auth-btn" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+                            <i class="fa-solid fa-key"></i>
+                            <span id="header-auth-label">Set JWT / Login</span>
+                        </button>
+
+                        <!-- Refresh All Data Button -->
+                        <button onclick="refreshAllData()" title="Sync All Endpoints" class="p-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs">
+                            <i id="sync-icon" class="fa-solid fa-arrows-rotate text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Dynamic Content Container -->
+            <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- ==================== TAB 1: DASHBOARD & WEATHER ==================== -->
+                <section id="view-dashboard" class="space-y-6">
+                    <!-- KPI Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Total / Active Drivers -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Drivers Roster</span>
+                                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <span id="kpi-total-drivers" class="text-3xl font-bold text-slate-900">0</span>
+                                <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                    <span id="kpi-active-drivers">0</span> Active
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2">Synced via <code class="text-slate-600">/api/Driver/GetAllDrivers</code></p>
+                        </div>
+
+                        <!-- Fleet Trucks -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Trucks Fleet</span>
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-truck-moving"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <span id="kpi-total-trucks" class="text-3xl font-bold text-slate-900">0</span>
+                                <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                    <span id="kpi-available-trucks">0</span> Available
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2">Synced via <code class="text-slate-600">/api/Truck/GetAllTrucks</code></p>
+                        </div>
+
+                        <!-- Active Routes -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Dispatch Routes</span>
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-map-location-dot"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <span id="kpi-total-routes" class="text-3xl font-bold text-slate-900">0</span>
+                                <span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
+                                    <span id="kpi-completed-routes">0</span> Completed
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2">Synced via <code class="text-slate-600">/api/Route/GetAllRoutes</code></p>
+                        </div>
+
+                        <!-- Total Distance -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Mileage</span>
+                                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-gauge-high"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="kpi-total-distance" class="text-3xl font-bold text-slate-900">0</span>
+                                <span class="text-sm font-semibold text-slate-500">km</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2">Cumulative scheduled route distance</p>
+                        </div>
+                    </div>
+
+                    <!-- Logistics Weather Forecast Widget (GET /WeatherForecast) -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-cloud-sun-rain"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-base font-bold text-slate-900">Corridor Weather Advisory</h2>
+                                    <p class="text-xs text-slate-500">Live telemetry from <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">GET /WeatherForecast</code></p>
+                                </div>
+                            </div>
+                            <button onclick="fetchWeatherForecast()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                                <i class="fa-solid fa-rotate"></i>
+                                <span>Refresh Forecast</span>
+                            </button>
+                        </div>
+                        <div id="weather-grid" class="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                            <!-- Weather cards injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Routes & Quick Actions -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                                <h3 class="font-bold text-slate-900 text-sm">Active & Recent Routes</h3>
+                                <button onclick="switchTab('routes')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">View All &rarr;</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                                            <th class="py-3 px-4">ID</th>
+                                            <th class="py-3 px-4">Corridor</th>
+                                            <th class="py-3 px-4">Distance</th>
+                                            <th class="py-3 px-4">Assignment</th>
+                                            <th class="py-3 px-4">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-routes-tbody" class="divide-y divide-slate-100 text-sm">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Quick API Endpoint Tester / Shortcuts -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm mb-1">Quick Dispatch Actions</h3>
+                                <p class="text-xs text-slate-500 mb-4">Trigger OpenAPI CRUD operations directly</p>
+                                <div class="space-y-2.5">
+                                    <button onclick="switchTab('drivers'); openDriverModal()" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all text-left group">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-user-plus text-xs"></i></span>
+                                            <div>
+                                                <span class="text-xs font-bold text-slate-800 block">Register New Driver</span>
+                                                <span class="text-[11px] font-mono text-slate-400">POST /api/Driver/CreateDriver</span>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-right text-xs text-slate-400 group-hover:text-indigo-600"></i>
+                                    </button>
+
+                                    <button onclick="switchTab('trucks'); openTruckModal()" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-all text-left group">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-truck text-xs"></i></span>
+                                            <div>
+                                                <span class="text-xs font-bold text-slate-800 block">Onboard Fleet Truck</span>
+                                                <span class="text-[11px] font-mono text-slate-400">POST /api/Truck/CreateTruck</span>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-right text-xs text-slate-400 group-hover:text-emerald-600"></i>
+                                    </button>
+
+                                    <button onclick="switchTab('routes'); openRouteModal()" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50 transition-all text-left group">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-route text-xs"></i></span>
+                                            <div>
+                                                <span class="text-xs font-bold text-slate-800 block">Dispatch New Route</span>
+                                                <span class="text-[11px] font-mono text-slate-400">POST /api/Route/CreateRoute</span>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-right text-xs text-slate-400 group-hover:text-amber-600"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                                <span>OpenAPI 3.0.4 Spec</span>
+                                <button onclick="toggleInspector()" class="text-indigo-600 font-semibold hover:underline">Open Console &rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 2: DRIVERS MANAGEMENT ==================== -->
+                <section id="view-drivers" class="hidden space-y-5">
+                    <!-- Action Toolbar -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <!-- Lookup by ID -->
+                            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+                                <input type="number" id="lookup-driver-id" placeholder="Driver ID..." class="bg-transparent px-3 py-2 text-xs w-28 focus:outline-none">
+                                <button onclick="lookupDriverById()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 text-xs font-semibold transition-colors" title="GET /api/Driver/GetDriverById/{id}">
+                                    <i class="fa-solid fa-magnifying-glass mr-1"></i> Lookup
+                                </button>
+                            </div>
+                            <button onclick="fetchDrivers()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors">
+                                <i class="fa-solid fa-list mr-1"></i> Show All
+                            </button>
+                        </div>
+
+                        <button onclick="openDriverModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Create Driver</span>
+                        </button>
+                    </div>
+
+                    <!-- Drivers Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                        <th class="py-3.5 px-5">ID</th>
+                                        <th class="py-3.5 px-5">Driver Name</th>
+                                        <th class="py-3.5 px-5">Email Address</th>
+                                        <th class="py-3.5 px-5">Status (isActive)</th>
+                                        <th class="py-3.5 px-5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="drivers-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 3: TRUCKS MANAGEMENT ==================== -->
+                <section id="view-trucks" class="hidden space-y-5">
+                    <!-- Action Toolbar -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+                                <input type="number" id="lookup-truck-id" placeholder="Truck ID..." class="bg-transparent px-3 py-2 text-xs w-28 focus:outline-none">
+                                <button onclick="lookupTruckById()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 text-xs font-semibold transition-colors" title="GET /api/Truck/GetTruckById/{id}">
+                                    <i class="fa-solid fa-magnifying-glass mr-1"></i> Lookup
+                                </button>
+                            </div>
+                            <button onclick="fetchTrucks()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors">
+                                <i class="fa-solid fa-list mr-1"></i> Show All
+                            </button>
+                        </div>
+
+                        <button onclick="openTruckModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Truck</span>
+                        </button>
+                    </div>
+
+                    <!-- Trucks Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                        <th class="py-3.5 px-5">ID</th>
+                                        <th class="py-3.5 px-5">Vehicle (Make & Model)</th>
+                                        <th class="py-3.5 px-5">Year</th>
+                                        <th class="py-3.5 px-5">Serial Number</th>
+                                        <th class="py-3.5 px-5">Gross Weight (<code class="lowercase">grossWaight</code>)</th>
+                                        <th class="py-3.5 px-5">Availability</th>
+                                        <th class="py-3.5 px-5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trucks-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 4: ROUTES MANAGEMENT ==================== -->
+                <section id="view-routes" class="hidden space-y-5">
+                    <!-- Action Toolbar -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+                                <input type="number" id="lookup-route-id" placeholder="Route ID..." class="bg-transparent px-3 py-2 text-xs w-28 focus:outline-none">
+                                <button onclick="lookupRouteById()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 text-xs font-semibold transition-colors" title="GET /api/Route/GetRouteById/{id}">
+                                    <i class="fa-solid fa-magnifying-glass mr-1"></i> Lookup
+                                </button>
+                            </div>
+                            <button onclick="fetchRoutes()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors">
+                                <i class="fa-solid fa-list mr-1"></i> Show All
+                            </button>
+                        </div>
+
+                        <button onclick="openRouteModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Create Route</span>
+                        </button>
+                    </div>
+
+                    <!-- Routes Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                        <th class="py-3.5 px-5">ID</th>
+                                        <th class="py-3.5 px-5">Origin &rarr; Destination</th>
+                                        <th class="py-3.5 px-5">Distance</th>
+                                        <th class="py-3.5 px-5">Assigned Driver</th>
+                                        <th class="py-3.5 px-5">Assigned Truck</th>
+                                        <th class="py-3.5 px-5">Status</th>
+                                        <th class="py-3.5 px-5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="routes-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- Collapsible Live API Inspector Console -->
+            <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-auto">
+                <div class="px-4 sm:px-6 py-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-800/60 transition-colors" onclick="toggleInspector()">
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-2 w-2 rounded-full bg-emerald-400"></span>
+                        <span class="text-xs font-mono font-semibold text-white">Live API Request / Response Inspector</span>
+                        <span id="inspector-last-badge" class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">Ready</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="event.stopPropagation(); clearInspectorLogs()" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">Clear</button>
+                        <i id="inspector-chevron" class="fa-solid fa-chevron-up text-xs text-slate-400 transition-transform"></i>
+                    </div>
+                </div>
+                <div id="inspector-body" class="hidden border-t border-slate-800 bg-slate-950 p-4 max-h-72 overflow-y-auto font-mono text-xs space-y-3">
+                    <div id="inspector-logs" class="space-y-3">
+                        <p class="text-slate-500 italic">No API requests logged yet. Interact with any endpoint to inspect HTTP payloads & responses.</p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 1: AUTHENTICATION & JWT ==================== -->
+    <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-shield-halved text-indigo-400"></i>
+                    <h3 class="font-bold text-base">StepExpress Auth & JWT Bearer</h3>
+                </div>
+                <button onclick="closeModal('modal-auth')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Auth Tabs -->
+            <div class="flex border-b border-slate-200 bg-slate-50">
+                <button onclick="switchAuthTab('login')" id="auth-tab-login" class="flex-1 py-3 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 bg-white">Login (/api/Auth/Login)</button>
+                <button onclick="switchAuthTab('register')" id="auth-tab-register" class="flex-1 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">Register (/api/Auth/Register)</button>
+                <button onclick="switchAuthTab('token')" id="auth-tab-token" class="flex-1 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">Manual JWT</button>
+            </div>
+
+            <div class="p-6">
+                <!-- Login Form (LoginDTO: email, passwordHash) -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email <span class="text-rose-500">*</span></label>
+                        <input type="email" id="login-email" required placeholder="dispatcher@stepexpress.io"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password (<code class="text-[11px] bg-slate-100 px-1 rounded">passwordHash</code>) <span class="text-rose-500">*</span></label>
+                        <input type="password" id="login-password" required placeholder="••••••••"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="flex items-center justify-between pt-2 gap-2">
+                        <button type="button" onclick="quickDemoLogin()" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold transition-colors">
+                            1-Click Demo Token
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                            Authenticate
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Register Form (RegisterDTO: email, passwordHash, confirmPassword) -->
+                <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email <span class="text-rose-500">*</span></label>
+                        <input type="email" id="reg-email" required placeholder="operator@stepexpress.io"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password (<code class="text-[11px] bg-slate-100 px-1 rounded">passwordHash</code>) <span class="text-rose-500">*</span></label>
+                        <input type="password" id="reg-password" required placeholder="••••••••"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password (<code class="text-[11px] bg-slate-100 px-1 rounded">confirmPassword</code>) <span class="text-rose-500">*</span></label>
+                        <input type="password" id="reg-confirm" required placeholder="••••••••"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                            Create Account
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Manual JWT Token Manager -->
+                <div id="form-token" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Active Bearer JWT Token</label>
+                        <textarea id="manual-jwt-input" rows="4" placeholder="Paste raw JWT token here (without 'Bearer ' prefix)..."
+                                  class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="clearJwtToken()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+                            Clear Token
+                        </button>
+                        <button type="button" onclick="saveManualJwt()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                            Save Token
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: DRIVER CREATE / EDIT ==================== -->
+    <div id="modal-driver" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-driver-title" class="font-bold text-slate-900 text-base">Create Driver</h3>
+                    <p id="modal-driver-endpoint" class="text-[11px] font-mono text-slate-400">POST /api/Driver/CreateDriver</p>
+                </div>
+                <button onclick="closeModal('modal-driver')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-driver" onsubmit="saveDriver(event)" class="p-6 space-y-4">
+                <input type="hidden" id="driver-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">First Name</label>
+                        <input type="text" id="driver-firstName" required placeholder="Giorgi"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Last Name</label>
+                        <input type="text" id="driver-lastName" required placeholder="Beridze"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                    <input type="email" id="driver-email" required placeholder="g.beridze@stepexpress.io"
+                           class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- Update Endpoint Mode Selector (Only visible when editing) -->
+                <div id="driver-update-mode-wrapper" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">PUT Endpoint Strategy (OpenAPI Spec)</label>
+                    <select id="driver-update-strategy" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-700">
+                        <option value="route">PUT /api/Driver/UpdateDriverFromRouteparams/{id}</option>
+                        <option value="query">PUT /api/Driver/UpdateDriver?id={id}</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" id="driver-isActive" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs font-semibold text-slate-700">Active Duty Status (<code class="text-[11px] bg-slate-100 px-1 rounded">isActive</code>)</span>
+                    </label>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-driver')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Save Driver</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: TRUCK CREATE / EDIT ==================== -->
+    <div id="modal-truck" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-truck-title" class="font-bold text-slate-900 text-base">Add Fleet Truck</h3>
+                    <p id="modal-truck-endpoint" class="text-[11px] font-mono text-slate-400">POST /api/Truck/CreateTruck</p>
+                </div>
+                <button onclick="closeModal('modal-truck')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-truck" onsubmit="saveTruck(event)" class="p-6 space-y-4">
+                <input type="hidden" id="truck-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Make</label>
+                        <input type="text" id="truck-make" required placeholder="Volvo"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Model</label>
+                        <input type="text" id="truck-model" required placeholder="FH16 750"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Year</label>
+                        <input type="number" id="truck-year" required min="1980" max="2030" value="2024"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Gross Weight (<code class="text-[11px] bg-slate-100 px-1 rounded">grossWaight</code>)</label>
+                        <input type="number" step="0.01" id="truck-grossWaight" required placeholder="40000"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Serial Number / VIN</label>
+                    <input type="text" id="truck-serialNumber" required placeholder="YV2RT40A8PB123456"
+                           class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" id="truck-isAvailable" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs font-semibold text-slate-700">Available for Dispatch (<code class="text-[11px] bg-slate-100 px-1 rounded">isAvailable</code>)</span>
+                    </label>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-truck')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Save Truck</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: ROUTE CREATE / EDIT ==================== -->
+    <div id="modal-route" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-route-title" class="font-bold text-slate-900 text-base">Dispatch Route</h3>
+                    <p id="modal-route-endpoint" class="text-[11px] font-mono text-slate-400">POST /api/Route/CreateRoute</p>
+                </div>
+                <button onclick="closeModal('modal-route')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-route" onsubmit="saveRoute(event)" class="p-6 space-y-4">
+                <input type="hidden" id="route-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Origin</label>
+                        <input type="text" id="route-origin" required placeholder="Tbilisi Hub"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Destination</label>
+                        <input type="text" id="route-destination" required placeholder="Batumi Port"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Distance (km)</label>
+                    <input type="number" step="0.1" id="route-distance" required placeholder="375.5"
+                           class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- Driver Selection (Dropdown + Direct ID) -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-700">Driver Assignment (<code class="text-[11px]">driverId</code>)</label>
+                        <select id="route-driver-select" onchange="document.getElementById('route-driverId').value = this.value"
+                                class="text-xs bg-white border border-slate-300 rounded-lg px-2 py-1 max-w-[180px]">
+                            <option value="">-- Quick Pick Driver --</option>
+                        </select>
+                    </div>
+                    <input type="number" id="route-driverId" required placeholder="Numeric Driver ID (e.g. 1)"
+                           class="w-full px-3 py-1.5 bg-white rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- Truck Selection (Dropdown + Direct ID) -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-700">Truck Assignment (<code class="text-[11px]">truckId</code>)</label>
+                        <select id="route-truck-select" onchange="document.getElementById('route-truckId').value = this.value"
+                                class="text-xs bg-white border border-slate-300 rounded-lg px-2 py-1 max-w-[180px]">
+                            <option value="">-- Quick Pick Truck --</option>
+                        </select>
+                    </div>
+                    <input type="number" id="route-truckId" required placeholder="Numeric Truck ID (e.g. 1)"
+                           class="w-full px-3 py-1.5 bg-white rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" id="route-completed" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs font-semibold text-slate-700">Route Completed (<code class="text-[11px] bg-slate-100 px-1 rounded">completed</code>)</span>
+                    </label>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-route')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Save Route</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        // ==========================================
+        // 1. STATE & MOCK STORE INITIALIZATION
+        // ==========================================
+        const state = {
+            baseUrl: localStorage.getItem('stepexpress_base_url') || 'https://localhost:7001',
+            jwtToken: localStorage.getItem('stepexpress_jwt') || '',
+            demoMode: localStorage.getItem('stepexpress_demo_mode') !== null
+                ? localStorage.getItem('stepexpress_demo_mode') === 'true'
+                : true,
+            activeTab: 'dashboard',
+            drivers: [],
+            trucks: [],
+            routes: [],
+            weather: []
+        };
+
+        // Seed realistic initial data for Demo / Mock Mode so UI is immediately interactive
+        const mockDB = {
+            drivers: [
+                { id: 1, firstName: 'Giorgi', lastName: 'Beridze', email: 'g.beridze@stepexpress.ge', isActive: true },
+                { id: 2, firstName: 'Nino', lastName: 'Kapanadze', email: 'n.kapanadze@stepexpress.ge', isActive: true },
+                { id: 3, firstName: 'Luka', lastName: 'Tskhvediani', email: 'l.tskhvediani@stepexpress.ge', isActive: false },
+                { id: 4, firstName: 'Davit', lastName: 'Maisuradze', email: 'd.maisuradze@stepexpress.ge', isActive: true }
+            ],
+            trucks: [
+                { id: 1, make: 'Volvo', model: 'FH16 750', year: 2024, serialNumber: 'YV2RT40A8PB901234', grossWaight: 42000, isAvailable: true },
+                { id: 2, make: 'Mercedes-Benz', model: 'Actros 1851', year: 2023, serialNumber: 'WDB9634031L558210', grossWaight: 40000, isAvailable: false },
+                { id: 3, make: 'Scania', model: 'R500 V8', year: 2025, serialNumber: 'YS2R4X20005489123', grossWaight: 44000, isAvailable: true }
+            ],
+            routes: [
+                { id: 1, origin: 'Tbilisi Logistics Hub', destination: 'Batumi Sea Port', distance: 374.5, completed: false, driverId: 1, truckId: 2 },
+                { id: 2, origin: 'Kutaisi Industrial Zone', destination: 'Poti Terminal', distance: 102.0, completed: true, driverId: 2, truckId: 1 },
+                { id: 3, origin: 'Rustavi Steel Depot', destination: 'Red Bridge Border', distance: 48.2, completed: false, driverId: 4, truckId: 3 }
+            ],
+            weather: [
+                { date: '2026-12-14', temperatureC: 8, temperatureF: 46, summary: 'Brisk' },
+                { date: '2026-12-15', temperatureC: 11, temperatureF: 51, summary: 'Mild' },
+                { date: '2026-12-16', temperatureC: 4, temperatureF: 39, summary: 'Chilly' },
+                { date: '2026-12-17', temperatureC: 14, temperatureF: 57, summary: 'Cool' },
+                { date: '2026-12-18', temperatureC: 2, temperatureF: 35, summary: 'Freezing' }
+            ]
+        };
+
+        // ==========================================
+        // 2. INITIALIZATION & UI SYNC
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('api-base-url').value = state.baseUrl;
+            document.getElementById('demo-mode-checkbox').checked = state.demoMode;
+            updateConnectionBadges();
+            updateAuthBadge();
+            refreshAllData();
+        });
+
+        function updateBaseUrl(newUrl) {
+            state.baseUrl = newUrl.replace(/\/+$/, '');
+            localStorage.setItem('stepexpress_base_url', state.baseUrl);
+            document.getElementById('sidebar-url-display').textContent = state.baseUrl;
+            showToast(`API Base URL set to ${state.baseUrl}`, 'info');
+        }
+
+        function applyUrlPreset(val) {
+            document.getElementById('api-base-url').value = val;
+            updateBaseUrl(val);
+        }
+
+        function setDemoMode(enabled) {
+            state.demoMode = enabled;
+            localStorage.setItem('stepexpress_demo_mode', enabled);
+            document.getElementById('demo-mode-checkbox').checked = enabled;
+            updateConnectionBadges();
+            showToast(enabled ? 'Switched to Mock / Demo Mode' : `Connected to Live API (${state.baseUrl})`, enabled ? 'warning' : 'success');
+            refreshAllData();
+        }
+
+        function toggleDemoMode() {
+            setDemoMode(!state.demoMode);
+        }
+
+        function updateConnectionBadges() {
+            const badge = document.getElementById('sidebar-mode-badge');
+            const btn = document.getElementById('sidebar-toggle-mode-btn');
+            document.getElementById('sidebar-url-display').textContent = state.baseUrl;
+
+            if (state.demoMode) {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>Demo Mode';
+                btn.textContent = 'Switch to Live API';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live API';
+                btn.textContent = 'Switch to Demo Mode';
+            }
+        }
+
+        function updateAuthBadge() {
+            const btn = document.getElementById('header-auth-btn');
+            const label = document.getElementById('header-auth-label');
+            document.getElementById('manual-jwt-input').value = state.jwtToken;
+
+            if (state.jwtToken) {
+                btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors';
+                label.textContent = 'JWT Active';
+            } else {
+                btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors';
+                label.textContent = 'Set JWT / Login';
+            }
+        }
+
+        // ==========================================
+        // 3. CORE API CLIENT & MOCK ROUTER
+        // ==========================================
+        async function apiRequest(method, path, body = null) {
+            const url = `${state.baseUrl}${path}`;
+            const headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            };
+
+            if (state.jwtToken) {
+                headers['Authorization'] = `Bearer ${state.jwtToken}`;
+            }
+
+            // If Demo / Mock Mode is active, simulate realistic network call & log to inspector
+            if (state.demoMode) {
+                await new Promise(r => setTimeout(r, 140));
+                const mockResult = handleMockEndpoint(method, path, body);
+                logToInspector(method, url, body, mockResult.status, mockResult.data, true);
+                if (mockResult.status >= 400) {
+                    throw new Error(mockResult.data?.message || `HTTP ${mockResult.status}`);
+                }
+                return mockResult.data;
+            }
+
+            // Live Fetch Execution
+            try {
+                const options = { method, headers };
+                if (body !== null) {
+                    options.body = JSON.stringify(body);
+                }
+
+                const response = await fetch(url, options);
+                const text = await response.text();
+                let data = null;
+                try {
+                    data = text ? JSON.parse(text) : { status: response.status, message: 'OK' };
+                } catch {
+                    data = text;
+                }
+
+                logToInspector(method, url, body, response.status, data, false);
+
+                if (!response.ok) {
+                    throw new Error(typeof data === 'string' && data ? data : `HTTP ${response.status} ${response.statusText}`);
+                }
+                return data;
+            } catch (err) {
+                logToInspector(method, url, body, 'NETWORK_ERR', { error: err.message }, false);
+                throw err;
+            }
+        }
+
+        // Mock Backend Emulator matching exact OpenAPI 3.0.4 paths & DTOs
+        function handleMockEndpoint(method, path, body) {
+            // Auth
+            if (path === '/api/Auth/Login' && method === 'POST') {
+                const fakeJwt = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' + btoa(JSON.stringify({ email: body.email, role: 'Dispatcher', exp: 1893456000 })) + '.StepExpressMockSig';
+                return { status: 200, data: { token: fakeJwt, email: body.email } };
+            }
+            if (path === '/api/Auth/Register' && method === 'POST') {
+                if (body.passwordHash !== body.confirmPassword) {
+                    return { status: 400, data: { message: 'passwordHash and confirmPassword do not match.' } };
+                }
+                return { status: 200, data: { message: 'User registered successfully', email: body.email } };
+            }
+
+            // WeatherForecast
+            if (path === '/WeatherForecast' && method === 'GET') {
+                return { status: 200, data: [...mockDB.weather] };
+            }
+
+            // Drivers
+            if (path === '/api/Driver/GetAllDrivers' && method === 'GET') {
+                return { status: 200, data: [...mockDB.drivers] };
+            }
+            if (path.startsWith('/api/Driver/GetDriverById/') && method === 'GET') {
+                const id = parseInt(path.split('/').pop());
+                const found = mockDB.drivers.find(d => d.id === id);
+                return found ? { status: 200, data: found } : { status: 404, data: { message: `Driver #${id} not found` } };
+            }
+            if (path === '/api/Driver/CreateDriver' && method === 'POST') {
+                const nextId = mockDB.drivers.length ? Math.max(...mockDB.drivers.map(d => d.id)) + 1 : 1;
+                const created = { id: nextId, ...body };
+                mockDB.drivers.push(created);
+                return { status: 200, data: created };
+            }
+            if ((path.startsWith('/api/Driver/UpdateDriverFromRouteparams/') || path.startsWith('/api/Driver/UpdateDriver')) && method === 'PUT') {
+                const id = path.includes('?id=') ? parseInt(path.split('?id=')[1]) : parseInt(path.split('/').pop());
+                const idx = mockDB.drivers.findIndex(d => d.id === id);
+                if (idx === -1) return { status: 404, data: { message: `Driver #${id} not found` } };
+                mockDB.drivers[idx] = { ...mockDB.drivers[idx], ...body };
+                return { status: 200, data: mockDB.drivers[idx] };
+            }
+            if (path.startsWith('/api/Driver/DeleteDriver/') && method === 'DELETE') {
+                const id = parseInt(path.split('/').pop());
+                mockDB.drivers = mockDB.drivers.filter(d => d.id !== id);
+                return { status: 200, data: { deletedId: id } };
+            }
+
+            // Trucks
+            if (path === '/api/Truck/GetAllTrucks' && method === 'GET') {
+                return { status: 200, data: [...mockDB.trucks] };
+            }
+            if (path.startsWith('/api/Truck/GetTruckById/') && method === 'GET') {
+                const id = parseInt(path.split('/').pop());
+                const found = mockDB.trucks.find(t => t.id === id);
+                return found ? { status: 200, data: found } : { status: 404, data: { message: `Truck #${id} not found` } };
+            }
+            if (path === '/api/Truck/CreateTruck' && method === 'POST') {
+                const nextId = mockDB.trucks.length ? Math.max(...mockDB.trucks.map(t => t.id)) + 1 : 1;
+                const created = { id: nextId, ...body };
+                mockDB.trucks.push(created);
+                return { status: 200, data: created };
+            }
+            if (path.startsWith('/api/Truck/UpdateTruck/') && method === 'PUT') {
+                const id = parseInt(path.split('/').pop());
+                const idx = mockDB.trucks.findIndex(t => t.id === id);
+                if (idx === -1) return { status: 404, data: { message: `Truck #${id} not found` } };
+                mockDB.trucks[idx] = { ...mockDB.trucks[idx], ...body };
+                return { status: 200, data: mockDB.trucks[idx] };
+            }
+            if (path.startsWith('/api/Truck/DeleteTruck/') && method === 'DELETE') {
+                const id = parseInt(path.split('/').pop());
+                mockDB.trucks = mockDB.trucks.filter(t => t.id !== id);
+                return { status: 200, data: { deletedId: id } };
+            }
+
+            // Routes
+            if (path === '/api/Route/GetAllRoutes' && method === 'GET') {
+                return { status: 200, data: [...mockDB.routes] };
+            }
+            if (path.startsWith('/api/Route/GetRouteById/') && method === 'GET') {
+                const id = parseInt(path.split('/').pop());
+                const found = mockDB.routes.find(r => r.id === id);
+                return found ? { status: 200, data: found } : { status: 404, data: { message: `Route #${id} not found` } };
+            }
+            if (path === '/api/Route/CreateRoute' && method === 'POST') {
+                const nextId = mockDB.routes.length ? Math.max(...mockDB.routes.map(r => r.id)) + 1 : 1;
+                const created = { id: nextId, ...body };
+                mockDB.routes.push(created);
+                return { status: 200, data: created };
+            }
+            if (path.startsWith('/api/Route/UpdateRoute/') && method === 'PUT') {
+                const id = parseInt(path.split('/').pop());
+                const idx = mockDB.routes.findIndex(r => r.id === id);
+                if (idx === -1) return { status: 404, data: { message: `Route #${id} not found` } };
+                mockDB.routes[idx] = { ...mockDB.routes[idx], ...body };
+                return { status: 200, data: mockDB.routes[idx] };
+            }
+            if (path.startsWith('/api/Route/DeleteRoute/') && method === 'DELETE') {
+                const id = parseInt(path.split('/').pop());
+                mockDB.routes = mockDB.routes.filter(r => r.id !== id);
+                return { status: 200, data: { deletedId: id } };
+            }
+
+            return { status: 404, data: { message: 'Unknown mock route' } };
+        }
+
+        // ==========================================
+        // 4. DATA FETCHING & RENDERING
+        // ==========================================
+        async function refreshAllData() {
+            const icon = document.getElementById('sync-icon');
+            icon.classList.add('animate-spin');
+            await Promise.allSettled([
+                fetchDrivers(),
+                fetchTrucks(),
+                fetchRoutes(),
+                fetchWeatherForecast()
+            ]);
+            updateDashboardKPIs();
+            icon.classList.remove('animate-spin');
+        }
+
+        function updateDashboardKPIs() {
+            const totalDrivers = state.drivers.length;
+            const activeDrivers = state.drivers.filter(d => d.isActive).length;
+            const totalTrucks = state.trucks.length;
+            const availableTrucks = state.trucks.filter(t => t.isAvailable).length;
+            const totalRoutes = state.routes.length;
+            const completedRoutes = state.routes.filter(r => r.completed).length;
+            const totalDistance = state.routes.reduce((sum, r) => sum + (Number(r.distance) || 0), 0);
+
+            document.getElementById('kpi-total-drivers').textContent = totalDrivers;
+            document.getElementById('kpi-active-drivers').textContent = activeDrivers;
+            document.getElementById('kpi-total-trucks').textContent = totalTrucks;
+            document.getElementById('kpi-available-trucks').textContent = availableTrucks;
+            document.getElementById('kpi-total-routes').textContent = totalRoutes;
+            document.getElementById('kpi-completed-routes').textContent = completedRoutes;
+            document.getElementById('kpi-total-distance').textContent = totalDistance.toLocaleString(undefined, { maximumFractionDigits: 1 });
+
+            document.getElementById('nav-count-drivers').textContent = totalDrivers;
+            document.getElementById('nav-count-trucks').textContent = totalTrucks;
+            document.getElementById('nav-count-routes').textContent = totalRoutes;
+        }
+
+        // --- Weather ---
+        async function fetchWeatherForecast() {
+            try {
+                const data = await apiRequest('GET', '/WeatherForecast');
+                state.weather = Array.isArray(data) ? data : [];
+                renderWeather();
+            } catch (err) {
+                document.getElementById('weather-grid').innerHTML = `
+                    <div class="col-span-full text-center py-6 text-xs text-rose-600 bg-rose-50 rounded-xl border border-rose-200">
+                        Failed to load /WeatherForecast: ${escapeHtml(err.message)}
+                    </div>`;
+            }
+        }
+
+        function renderWeather() {
+            const grid = document.getElementById('weather-grid');
+            if (!state.weather.length) {
+                grid.innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-4">No forecast records returned.</p>`;
+                return;
+            }
+            grid.innerHTML = state.weather.map(w => {
+                const icon = getWeatherIcon(w.summary);
+                return `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between hover:border-sky-300 transition-colors">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500">${escapeHtml(w.date || 'N/A')}</span>
+                        <span class="text-lg">${icon}</span>
+                    </div>
+                    <div class="my-1">
+                        <span class="text-2xl font-bold text-slate-900">${w.temperatureC}&deg;C</span>
+                        <span class="text-xs text-slate-400 ml-1">/ ${w.temperatureF ?? Math.round(32 + w.temperatureC / 0.5556)}&deg;F</span>
+                    </div>
+                    <span class="text-xs font-medium text-sky-700 bg-sky-100/70 px-2 py-0.5 rounded-md w-fit mt-1">${escapeHtml(w.summary || 'Clear')}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function getWeatherIcon(summary = '') {
+            const s = summary.toLowerCase();
+            if (s.includes('freez') || s.includes('snow')) return '<i class="fa-solid fa-snowflake text-sky-500"></i>';
+            if (s.includes('rain') || s.includes('chill') || s.includes('brisk')) return '<i class="fa-solid fa-cloud-rain text-indigo-500"></i>';
+            if (s.includes('hot') || s.includes('warm') || s.includes('scorch')) return '<i class="fa-solid fa-sun text-amber-500"></i>';
+            return '<i class="fa-solid fa-cloud-sun text-amber-400"></i>';
+        }
+
+        // --- Drivers ---
+        async function fetchDrivers() {
+            try {
+                const data = await apiRequest('GET', '/api/Driver/GetAllDrivers');
+                state.drivers = Array.isArray(data) ? data : [];
+                renderDriversTable(state.drivers);
+                updateDashboardKPIs();
+            } catch (err) {
+                showToast(`Drivers Load Error: ${err.message}`, 'error');
+            }
+        }
+
+        async function lookupDriverById() {
+            const id = document.getElementById('lookup-driver-id').value;
+            if (!id) return fetchDrivers();
+            try {
+                const driver = await apiRequest('GET', `/api/Driver/GetDriverById/${id}`);
+                renderDriversTable(driver ? [driver] : []);
+                showToast(`Found Driver #${id}`, 'success');
+            } catch (err) {
+                renderDriversTable([]);
+                showToast(`Lookup Failed: ${err.message}`, 'error');
+            }
+        }
+
+        function renderDriversTable(list) {
+            const tbody = document.getElementById('drivers-tbody');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No drivers found.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(d => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-5 font-mono text-xs text-slate-500">#${d.id}</td>
+                    <td class="py-3.5 px-5 font-semibold text-slate-900">${escapeHtml(d.firstName || '')} ${escapeHtml(d.lastName || '')}</td>
+                    <td class="py-3.5 px-5 text-slate-600">${escapeHtml(d.email || '—')}</td>
+                    <td class="py-3.5 px-5">
+                        ${d.isActive
+                            ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active</span>'
+                            : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Inactive</span>'}
+                    </td>
+                    <td class="py-3.5 px-5 text-right space-x-1">
+                        <button onclick='openDriverModal(${JSON.stringify(d).replace(/'/g, "&#39;")})' class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors" title="Edit Driver">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteDriver(${d.id})" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Delete Driver">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Trucks ---
+        async function fetchTrucks() {
+            try {
+                const data = await apiRequest('GET', '/api/Truck/GetAllTrucks');
+                state.trucks = Array.isArray(data) ? data : [];
+                renderTrucksTable(state.trucks);
+                updateDashboardKPIs();
+            } catch (err) {
+                showToast(`Trucks Load Error: ${err.message}`, 'error');
+            }
+        }
+
+        async function lookupTruckById() {
+            const id = document.getElementById('lookup-truck-id').value;
+            if (!id) return fetchTrucks();
+            try {
+                const truck = await apiRequest('GET', `/api/Truck/GetTruckById/${id}`);
+                renderTrucksTable(truck ? [truck] : []);
+                showToast(`Found Truck #${id}`, 'success');
+            } catch (err) {
+                renderTrucksTable([]);
+                showToast(`Lookup Failed: ${err.message}`, 'error');
+            }
+        }
+
+        function renderTrucksTable(list) {
+            const tbody = document.getElementById('trucks-tbody');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">No trucks found.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(t => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-5 font-mono text-xs text-slate-500">#${t.id}</td>
+                    <td class="py-3.5 px-5 font-semibold text-slate-900">${escapeHtml(t.make || '')} ${escapeHtml(t.model || '')}</td>
+                    <td class="py-3.5 px-5 text-slate-600">${t.year}</td>
+                    <td class="py-3.5 px-5 font-mono text-xs text-slate-600">${escapeHtml(t.serialNumber || '—')}</td>
+                    <td class="py-3.5 px-5 font-medium text-slate-700">${Number(t.grossWaight || 0).toLocaleString()} kg</td>
+                    <td class="py-3.5 px-5">
+                        ${t.isAvailable
+                            ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Available</span>'
+                            : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>In Transit</span>'}
+                    </td>
+                    <td class="py-3.5 px-5 text-right space-x-1">
+                        <button onclick='openTruckModal(${JSON.stringify(t).replace(/'/g, "&#39;")})' class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors" title="Edit Truck">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteTruck(${t.id})" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Delete Truck">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Routes ---
+        async function fetchRoutes() {
+            try {
+                const data = await apiRequest('GET', '/api/Route/GetAllRoutes');
+                state.routes = Array.isArray(data) ? data : [];
+                renderRoutesTable(state.routes);
+                renderDashboardRoutes(state.routes);
+                updateDashboardKPIs();
+            } catch (err) {
+                showToast(`Routes Load Error: ${err.message}`, 'error');
+            }
+        }
+
+        async function lookupRouteById() {
+            const id = document.getElementById('lookup-route-id').value;
+            if (!id) return fetchRoutes();
+            try {
+                const route = await apiRequest('GET', `/api/Route/GetRouteById/${id}`);
+                renderRoutesTable(route ? [route] : []);
+                showToast(`Found Route #${id}`, 'success');
+            } catch (err) {
+                renderRoutesTable([]);
+                showToast(`Lookup Failed: ${err.message}`, 'error');
+            }
+        }
+
+        function resolveDriverName(id) {
+            const d = state.drivers.find(x => x.id === id);
+            return d ? `${d.firstName} ${d.lastName} (#${id})` : `Driver #${id}`;
+        }
+
+        function resolveTruckName(id) {
+            const t = state.trucks.find(x => x.id === id);
+            return t ? `${t.make} ${t.model} (#${id})` : `Truck #${id}`;
+        }
+
+        function renderRoutesTable(list) {
+            const tbody = document.getElementById('routes-tbody');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">No routes found.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(r => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-5 font-mono text-xs text-slate-500">#${r.id}</td>
+                    <td class="py-3.5 px-5">
+                        <div class="font-semibold text-slate-900">${escapeHtml(r.origin || '')}</div>
+                        <div class="text-xs text-slate-500 flex items-center gap-1"><i class="fa-solid fa-arrow-right text-[10px] text-indigo-500"></i> ${escapeHtml(r.destination || '')}</div>
+                    </td>
+                    <td class="py-3.5 px-5 font-medium text-slate-700">${Number(r.distance || 0).toLocaleString()} km</td>
+                    <td class="py-3.5 px-5 text-xs text-slate-700">
+                        <span class="inline-flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+                            <i class="fa-solid fa-user text-slate-400"></i> ${escapeHtml(resolveDriverName(r.driverId))}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-5 text-xs text-slate-700">
+                        <span class="inline-flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+                            <i class="fa-solid fa-truck text-slate-400"></i> ${escapeHtml(resolveTruckName(r.truckId))}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-5">
+                        ${r.completed
+                            ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-circle-check"></i> Completed</span>'
+                            : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fa-solid fa-spinner fa-spin"></i> In Progress</span>'}
+                    </td>
+                    <td class="py-3.5 px-5 text-right space-x-1">
+                        <button onclick='openRouteModal(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors" title="Edit Route">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteRoute(${r.id})" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Delete Route">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderDashboardRoutes(list) {
+            const tbody = document.getElementById('dashboard-routes-tbody');
+            const slice = list.slice(0, 5);
+            if (!slice.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">No routes scheduled.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = slice.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-mono text-xs text-slate-500">#${r.id}</td>
+                    <td class="py-3 px-4 text-xs font-semibold text-slate-800">${escapeHtml(r.origin)} &rarr; ${escapeHtml(r.destination)}</td>
+                    <td class="py-3 px-4 text-xs text-slate-600">${r.distance} km</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">D#${r.driverId} / T#${r.truckId}</td>
+                    <td class="py-3 px-4">
+                        ${r.completed
+                            ? '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Completed</span>'
+                            : '<span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">Active</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ==========================================
+        // 5. CRUD FORM HANDLERS (EXACT DTO SCHEMAS)
+        // ==========================================
+
+        // --- Driver Create / Update / Delete ---
+        function openDriverModal(driver = null) {
+            const isEdit = Boolean(driver);
+            document.getElementById('modal-driver-title').textContent = isEdit ? `Edit Driver #${driver.id}` : 'Create Driver';
+            document.getElementById('modal-driver-endpoint').textContent = isEdit
+                ? `PUT /api/Driver/UpdateDriverFromRouteparams/${driver.id}`
+                : 'POST /api/Driver/CreateDriver';
+
+            document.getElementById('driver-id').value = isEdit ? driver.id : '';
+            document.getElementById('driver-firstName').value = isEdit ? (driver.firstName || '') : '';
+            document.getElementById('driver-lastName').value = isEdit ? (driver.lastName || '') : '';
+            document.getElementById('driver-email').value = isEdit ? (driver.email || '') : '';
+            document.getElementById('driver-isActive').checked = isEdit ? Boolean(driver.isActive) : true;
+
+            const strategyWrap = document.getElementById('driver-update-mode-wrapper');
+            if (isEdit) strategyWrap.classList.remove('hidden');
+            else strategyWrap.classList.add('hidden');
+
+            openModal('modal-driver');
+        }
+
+        async function saveDriver(e) {
+            e.preventDefault();
+            const id = document.getElementById('driver-id').value;
+            // Exact CreateDriverDTO / UpdateDriverDTO schema
+            const dto = {
+                firstName: document.getElementById('driver-firstName').value.trim(),
+                lastName: document.getElementById('driver-lastName').value.trim(),
+                email: document.getElementById('driver-email').value.trim(),
+                isActive: document.getElementById('driver-isActive').checked
+            };
+
+            try {
+                if (id) {
+                    const strategy = document.getElementById('driver-update-strategy').value;
+                    const endpoint = strategy === 'query'
+                        ? `/api/Driver/UpdateDriver?id=${id}`
+                        : `/api/Driver/UpdateDriverFromRouteparams/${id}`;
+                    await apiRequest('PUT', endpoint, dto);
+                    showToast(`Driver #${id} updated successfully`, 'success');
+                } else {
+                    await apiRequest('POST', '/api/Driver/CreateDriver', dto);
+                    showToast('New driver created', 'success');
+                }
+                closeModal('modal-driver');
+                await fetchDrivers();
+                renderRoutesTable(state.routes);
+            } catch (err) {
+                showToast(`Driver Save Failed: ${err.message}`, 'error');
+            }
+        }
+
+        async function deleteDriver(id) {
+            try {
+                await apiRequest('DELETE', `/api/Driver/DeleteDriver/${id}`);
+                showToast(`Driver #${id} deleted`, 'success');
+                await fetchDrivers();
+            } catch (err) {
+                showToast(`Delete Failed: ${err.message}`, 'error');
+            }
+        }
+
+        // --- Truck Create / Update / Delete ---
+        function openTruckModal(truck = null) {
+            const isEdit = Boolean(truck);
+            document.getElementById('modal-truck-title').textContent = isEdit ? `Edit Truck #${truck.id}` : 'Add Fleet Truck';
+            document.getElementById('modal-truck-endpoint').textContent = isEdit
+                ? `PUT /api/Truck/UpdateTruck/${truck.id}`
+                : 'POST /api/Truck/CreateTruck';
+
+            document.getElementById('truck-id').value = isEdit ? truck.id : '';
+            document.getElementById('truck-make').value = isEdit ? (truck.make || '') : '';
+            document.getElementById('truck-model').value = isEdit ? (truck.model || '') : '';
+            document.getElementById('truck-year').value = isEdit ? (truck.year || 2024) : 2024;
+            document.getElementById('truck-serialNumber').value = isEdit ? (truck.serialNumber || '') : '';
+            document.getElementById('truck-grossWaight').value = isEdit ? (truck.grossWaight ?? 0) : '';
+            document.getElementById('truck-isAvailable').checked = isEdit ? Boolean(truck.isAvailable) : true;
+
+            openModal('modal-truck');
+        }
+
+        async function saveTruck(e) {
+            e.preventDefault();
+            const id = document.getElementById('truck-id').value;
+            // Exact CreateTruckDTO / UpdateTruckDTO schema (preserving grossWaight spelling!)
+            const dto = {
+                make: document.getElementById('truck-make').value.trim(),
+                model: document.getElementById('truck-model').value.trim(),
+                year: parseInt(document.getElementById('truck-year').value, 10),
+                serialNumber: document.getElementById('truck-serialNumber').value.trim(),
+                grossWaight: parseFloat(document.getElementById('truck-grossWaight').value),
+                isAvailable: document.getElementById('truck-isAvailable').checked
+            };
+
+            try {
+                if (id) {
+                    await apiRequest('PUT', `/api/Truck/UpdateTruck/${id}`, dto);
+                    showToast(`Truck #${id} updated`, 'success');
+                } else {
+                    await apiRequest('POST', '/api/Truck/CreateTruck', dto);
+                    showToast('Truck added to fleet', 'success');
+                }
+                closeModal('modal-truck');
+                await fetchTrucks();
+                renderRoutesTable(state.routes);
+            } catch (err) {
+                showToast(`Truck Save Failed: ${err.message}`, 'error');
+            }
+        }
+
+        async function deleteTruck(id) {
+            try {
+                await apiRequest('DELETE', `/api/Truck/DeleteTruck/${id}`);
+                showToast(`Truck #${id} deleted`, 'success');
+                await fetchTrucks();
+            } catch (err) {
+                showToast(`Delete Failed: ${err.message}`, 'error');
+            }
+        }
+
+        // --- Route Create / Update / Delete ---
+        function openRouteModal(route = null) {
+            const isEdit = Boolean(route);
+            document.getElementById('modal-route-title').textContent = isEdit ? `Edit Route #${route.id}` : 'Dispatch New Route';
+            document.getElementById('modal-route-endpoint').textContent = isEdit
+                ? `PUT /api/Route/UpdateRoute/${route.id}`
+                : 'POST /api/Route/CreateRoute';
+
+            // Populate quick-pick dropdowns from loaded drivers and trucks
+            const driverSel = document.getElementById('route-driver-select');
+            driverSel.innerHTML = '<option value="">-- Quick Pick Driver --</option>' +
+                state.drivers.map(d => `<option value="${d.id}">#${d.id} - ${escapeHtml(d.firstName)} ${escapeHtml(d.lastName)}</option>`).join('');
+
+            const truckSel = document.getElementById('route-truck-select');
+            truckSel.innerHTML = '<option value="">-- Quick Pick Truck --</option>' +
+                state.trucks.map(t => `<option value="${t.id}">#${t.id} - ${escapeHtml(t.make)} ${escapeHtml(t.model)}</option>`).join('');
+
+            document.getElementById('route-id').value = isEdit ? route.id : '';
+            document.getElementById('route-origin').value = isEdit ? (route.origin || '') : '';
+            document.getElementById('route-destination').value = isEdit ? (route.destination || '') : '';
+            document.getElementById('route-distance').value = isEdit ? (route.distance ?? 0) : '';
+            document.getElementById('route-driverId').value = isEdit ? (route.driverId ?? '') : '';
+            document.getElementById('route-truckId').value = isEdit ? (route.truckId ?? '') : '';
+            document.getElementById('route-completed').checked = isEdit ? Boolean(route.completed) : false;
+
+            openModal('modal-route');
+        }
+
+        async function saveRoute(e) {
+            e.preventDefault();
+            const id = document.getElementById('route-id').value;
+            // Exact CreateRouteDTO / UpdateRouteDTO schema
+            const dto = {
+                origin: document.getElementById('route-origin').value.trim(),
+                destination: document.getElementById('route-destination').value.trim(),
+                distance: parseFloat(document.getElementById('route-distance').value),
+                completed: document.getElementById('route-completed').checked,
+                driverId: parseInt(document.getElementById('route-driverId').value, 10),
+                truckId: parseInt(document.getElementById('route-truckId').value, 10)
+            };
+
+            try {
+                if (id) {
+                    await apiRequest('PUT', `/api/Route/UpdateRoute/${id}`, dto);
+                    showToast(`Route #${id} updated`, 'success');
+                } else {
+                    await apiRequest('POST', '/api/Route/CreateRoute', dto);
+                    showToast('New route dispatched', 'success');
+                }
+                closeModal('modal-route');
+                await fetchRoutes();
+            } catch (err) {
+                showToast(`Route Save Failed: ${err.message}`, 'error');
+            }
+        }
+
+        async function deleteRoute(id) {
+            try {
+                await apiRequest('DELETE', `/api/Route/DeleteRoute/${id}`);
+                showToast(`Route #${id} deleted`, 'success');
+                await fetchRoutes();
+            } catch (err) {
+                showToast(`Delete Failed: ${err.message}`, 'error');
+            }
+        }
+
+        // ==========================================
+        // 6. AUTHENTICATION & JWT MANAGEMENT
+        // ==========================================
+        function openAuthModal() {
+            openModal('modal-auth');
+        }
+
+        function switchAuthTab(tab) {
+            ['login', 'register', 'token'].forEach(t => {
+                const btn = document.getElementById(`auth-tab-${t}`);
+                const form = document.getElementById(`form-${t}`);
+                if (t === tab) {
+                    btn.className = 'flex-1 py-3 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 bg-white';
+                    form.classList.remove('hidden');
+                } else {
+                    btn.className = 'flex-1 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+                    form.classList.add('hidden');
+                }
+            });
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            // Exact LoginDTO schema: email, passwordHash
+            const payload = {
+                email: document.getElementById('login-email').value.trim(),
+                passwordHash: document.getElementById('login-password').value
+            };
+
+            try {
+                const res = await apiRequest('POST', '/api/Auth/Login', payload);
+                const extractedToken = typeof res === 'string'
+                    ? res
+                    : (res?.token || res?.accessToken || res?.jwt || res?.data?.token || '');
+
+                if (extractedToken) {
+                    state.jwtToken = extractedToken;
+                    localStorage.setItem('stepexpress_jwt', state.jwtToken);
+                    updateAuthBadge();
+                    showToast('Authenticated! Bearer JWT stored.', 'success');
+                    closeModal('modal-auth');
+                } else {
+                    showToast('Login succeeded (200 OK), paste token if returned in custom format.', 'info');
+                    switchAuthTab('token');
+                }
+            } catch (err) {
+                showToast(`Login Failed: ${err.message}`, 'error');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            // Exact RegisterDTO schema: email, passwordHash, confirmPassword
+            const payload = {
+                email: document.getElementById('reg-email').value.trim(),
+                passwordHash: document.getElementById('reg-password').value,
+                confirmPassword: document.getElementById('reg-confirm').value
+            };
+
+            try {
+                await apiRequest('POST', '/api/Auth/Register', payload);
+                showToast('Registration successful! You can now log in.', 'success');
+                document.getElementById('login-email').value = payload.email;
+                switchAuthTab('login');
+            } catch (err) {
+                showToast(`Registration Failed: ${err.message}`, 'error');
+            }
+        }
+
+        function quickDemoLogin() {
+            if (!state.demoMode) setDemoMode(true);
+            document.getElementById('login-email').value = 'dispatcher@stepexpress.io';
+            document.getElementById('login-password').value = 'DemoPass123!';
+            handleLogin(new Event('submit'));
+        }
+
+        function saveManualJwt() {
+            const val = document.getElementById('manual-jwt-input').value.trim().replace(/^Bearer\s+/i, '');
+            state.jwtToken = val;
+            localStorage.setItem('stepexpress_jwt', val);
+            updateAuthBadge();
+            showToast(val ? 'JWT Bearer token saved' : 'Token cleared', 'success');
+            closeModal('modal-auth');
+        }
+
+        function clearJwtToken() {
+            state.jwtToken = '';
+            localStorage.removeItem('stepexpress_jwt');
+            updateAuthBadge();
+            showToast('JWT Token removed', 'info');
+        }
+
+        // ==========================================
+        // 7. NAVIGATION, MODALS, INSPECTOR & TOASTS
+        // ==========================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const titles = {
+                dashboard: ['Operations Overview', 'Real-time fleet telemetry, weather advisories & dispatch metrics'],
+                drivers: ['Drivers Roster', 'Manage certified drivers via /api/Driver endpoints'],
+                trucks: ['Trucks Fleet', 'Monitor commercial vehicles, grossWaight & availability'],
+                routes: ['Dispatch Routes', 'Assign drivers and trucks to active delivery corridors']
+            };
+
+            document.getElementById('page-title').textContent = titles[tabName][0];
+            document.getElementById('page-subtitle').textContent = titles[tabName][1];
+
+            ['dashboard', 'drivers', 'trucks', 'routes'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+            });
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                btn.className = active
+                    ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm'
+                    : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all';
+            });
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function toggleInspector() {
+            const body = document.getElementById('inspector-body');
+            const chevron = document.getElementById('inspector-chevron');
+            body.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function clearInspectorLogs() {
+            document.getElementById('inspector-logs').innerHTML = '<p class="text-slate-500 italic">Logs cleared.</p>';
+        }
+
+        function logToInspector(method, url, payload, status, response, isMock) {
+            const container = document.getElementById('inspector-logs');
+            if (container.querySelector('p.italic')) container.innerHTML = '';
+
+            const badge = document.getElementById('inspector-last-badge');
+            badge.textContent = `${method} ${status}`;
+
+            const statusColor = (status >= 200 && status < 300) ? 'text-emerald-400' : 'text-rose-400';
+            const methodColor = {
+                GET: 'text-sky-400',
+                POST: 'text-emerald-400',
+                PUT: 'text-amber-400',
+                DELETE: 'text-rose-400'
+            }[method] || 'text-slate-300';
+
+            const entry = document.createElement('div');
+            entry.className = 'p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5';
+            entry.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold ${methodColor}">${method}</span>
+                        <span class="text-slate-200 break-all">${escapeHtml(url)}</span>
+                        ${isMock ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300">MOCK</span>' : ''}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold ${statusColor}">Status: ${status}</span>
+                        <span class="text-slate-500">${new Date().toLocaleTimeString()}</span>
+                    </div>
+                </div>
+                ${payload ? `<div class="text-slate-400"><span class="text-slate-500">Request DTO:</span> <pre class="inline text-indigo-300 whitespace-pre-wrap">${escapeHtml(JSON.stringify(payload))}</pre></div>` : ''}
+                <div class="text-slate-400"><span class="text-slate-500">Response:</span> <pre class="mt-1 p-2 rounded bg-slate-950 text-emerald-300 overflow-x-auto max-h-28">${escapeHtml(JSON.stringify(response, null, 2))}</pre></div>
+            `;
+            container.prepend(entry);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                error: 'bg-slate-900 text-white border-rose-500',
+                warning: 'bg-slate-900 text-white border-amber-500',
+                info: 'bg-slate-900 text-white border-indigo-500'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-circle-info text-indigo-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-sm"></i>
+                <span class="flex-1">${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

@@ -9,6 +9,6 @@ namespace StepExpress.Application.Services.Interfaces
 	public interface IAuthService
 	{
 		Task<IdentityResult> RegisterUserAsync(RegisterDTO user, string password);
-		Task<bool> LoginUser(LoginDTO loginDto);
+		Task<AuthResponseDTO> LoginUser(LoginDTO loginDto);
 	}
 }

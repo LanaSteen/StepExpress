@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using StepExpress.Application.Services.Interfaces;
@@ -6,6 +7,7 @@ using StepExpress.Domain.Models.DTOs.RouteDTOs;
 
 namespace StepExpress.WebAPI.Controllers
 {
+	[Authorize]
 	[Route("api/[controller]/[action]")]
 	[ApiController]
 	public class RouteController : ControllerBase
@@ -19,7 +21,7 @@ namespace StepExpress.WebAPI.Controllers
 			//_mapper = mapper;
 		}
 
-
+		[AllowAnonymous]
 		[HttpGet]
 		public async Task<IActionResult> GetAllRoutes()
 		{
