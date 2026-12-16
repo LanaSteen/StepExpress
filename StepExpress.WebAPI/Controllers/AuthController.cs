@@ -36,6 +36,17 @@ namespace StepExpress.WebAPI.Controllers
 				return Unauthorized(authResponse.Message);
 			}
 			return Ok(authResponse);
-		}	
+		}
+
+		[HttpPost]
+		public async Task<IActionResult> RefreshToken(RefreshTokenDTO refreshTokenDTO)
+		{
+			var authResponse = await _authService.RefreshTokenAsync(refreshTokenDTO);
+			if (authResponse.Token == null)
+			{
+				return Unauthorized(authResponse.Message);
+			}
+			return Ok(authResponse);
+		}
 	}
 }

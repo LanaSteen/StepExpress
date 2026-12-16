@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using StepExpress.Application.Services.Interfaces;
@@ -50,6 +51,7 @@ namespace StepExpress.Application.Services.Implementatons
 			var newUser = _mapper.Map(user, new ApplicationUser());
 			newUser.UserName = newUser.Email;
 
+
 			var result = await _userManager.CreateAsync(newUser, password);
 			return result;
 		}
@@ -74,15 +76,52 @@ namespace StepExpress.Application.Services.Implementatons
 				authResponse.Message = "Invalid password.";
 				return authResponse;
 			}
-		
 
 
-			return GenerateJwtToken(user);
+			//  user update
+			var response = GenerateJwtToken(user);
+			await _userManager.UpdateAsync(user);
+
+			return response;
 		}
 
 
 
 
+		public async Task<AuthResponseDTO> RefreshTokenAsync(RefreshTokenDTO refreshTokenDto)
+		{
+			AuthResponseDTO authResponse = new AuthResponseDTO();
+
+			if(string.IsNullOrEmpty(refreshTokenDto.RefreshToken))
+			{
+				authResponse.Message = "Refresh token is required.";
+				return authResponse;
+			}
+
+			var user = await _userManager.Users.FirstOrDefaultAsync<ApplicationUser>(u => u.RefreshToken == refreshTokenDto.RefreshToken);
+
+			if (user == null)
+			{
+				authResponse.Message = "Invalid refresh token.";
+				return authResponse;
+			}
+
+			if (user.RefreshTokenExpireTime < DateTime.UtcNow)
+			{
+				authResponse.Message = "Refresh token has expired.";
+				return authResponse;
+			}
+			  
+			if(user.RefreshTokenExpireTime < DateTime.UtcNow + TimeSpan.FromMinutes(60))
+			{
+				user.RefreshTokenExpireTime = DateTime.UtcNow.AddDays(7); // Extend the refresh token expiration time (e.g., 7 days from now)
+				await _userManager.UpdateAsync(user);
+			}
+
+			var response = GenerateJwtToken(user);
+			await _userManager.UpdateAsync(user);
+			return response;
+		}
 
 
 
@@ -115,10 +154,17 @@ namespace StepExpress.Application.Services.Implementatons
 
 			var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
 
+			var refreshToken = Guid.NewGuid().ToString(); // Generate a new refresh token
+			user.RefreshToken = refreshToken;
+			user.RefreshTokenExpireTime = DateTime.UtcNow.AddDays(7); // Set refresh token expiration time (e.g., 7 days from now)
+			//user.RefreshTokenExpireTime = DateTime.UtcNow.AddMinutes(55);
+
 			return new AuthResponseDTO
 			{
 				Token = tokenString,
-				ExpiresAt = expiresAt
+				ExpiresAt = expiresAt,
+				RefreshToken = refreshToken,
+				RefreshTokenExpireTime = user.RefreshTokenExpireTime,
 			};
 		}
 
