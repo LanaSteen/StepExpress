@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using StepExpress.Domain.Models.DTOs.RoleDTOs;
 using StepExpress.Domain.Models.DTOs.UserDTOs;
 using System;
 using System.Collections.Generic;
@@ -11,5 +12,7 @@ namespace StepExpress.Application.Services.Interfaces
 		Task<IdentityResult> RegisterUserAsync(RegisterDTO user, string password);
 		Task<AuthResponseDTO> LoginUser(LoginDTO loginDto);
 		Task<AuthResponseDTO> RefreshTokenAsync(RefreshTokenDTO refreshTokenDto);
+
+		Task CreateSuperAdminAsync(SuperAdminDTO dto);
 	}
 }

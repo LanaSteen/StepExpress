@@ -18,6 +18,9 @@ namespace StepExpress.Domain.Models.Entities
 
 		public ICollection<Route> Routes { get; set; }
 
+		public string? ApplicationUserId { get; set; }
+
+		public ApplicationUser? ApplicationUser { get; set; }
 
 		///todo migration  is not done
 

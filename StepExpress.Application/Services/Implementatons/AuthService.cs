@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using StepExpress.Application.Services.Interfaces;
+using StepExpress.Domain.Models.DTOs.RoleDTOs;
 using StepExpress.Domain.Models.DTOs.UserDTOs;
 using StepExpress.Domain.Models.Entities;
 using System;
@@ -164,9 +165,70 @@ namespace StepExpress.Application.Services.Implementatons
 				Token = tokenString,
 				ExpiresAt = expiresAt,
 				RefreshToken = refreshToken,
-				RefreshTokenExpireTime = user.RefreshTokenExpireTime,
+				RefreshTokenExpireTime = user.RefreshTokenExpireTime ?? DateTime.UtcNow.AddDays(7),
 			};
 		}
+
+
+
+
+		public async Task CreateSuperAdminAsync(SuperAdminDTO dto)
+		{
+			var secretKey = _configuration["SuperAdmin:SecretKey"];
+			if (string.IsNullOrWhiteSpace(secretKey))
+			{
+				throw new Exception("Key is not found");
+			}
+			if(dto.Secret != secretKey)
+			{
+				throw new Exception("Secret word is not correct");
+			}
+
+			var superAdmins = await _userManager.GetUsersInRoleAsync("SuperAdmin");
+
+			if (superAdmins.Any())
+			{
+				throw new Exception("Super Admin is already registered");
+			}
+
+			/// email check 
+			var existingUser = await _userManager.FindByEmailAsync(dto.Email);
+
+			if (existingUser != null)
+			{
+				throw new Exception("Email is already in use.");
+			}
+			
+
+
+			var user = new ApplicationUser
+			{
+				UserName = dto.Email,
+				Email = dto.Email
+			};
+
+
+			var creatUser = await _userManager.CreateAsync(user, dto.Password);
+
+			if (!creatUser.Succeeded)
+			{
+				throw new Exception("Uer could not create");
+			}
+
+			var createRole = await _userManager.AddToRoleAsync(user, "SuperAdmin");
+
+		
+
+			if (!createRole.Succeeded)
+			{
+
+				await _userManager.DeleteAsync(user);
+				throw new Exception("Uer could not create");
+			}
+
+
+		}
+
 
 
 

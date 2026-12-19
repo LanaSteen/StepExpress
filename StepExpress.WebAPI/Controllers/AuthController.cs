@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using StepExpress.Application.Services.Interfaces;
+using StepExpress.Domain.Models.DTOs.RoleDTOs;
 using StepExpress.Domain.Models.DTOs.UserDTOs;
 
 namespace StepExpress.WebAPI.Controllers
@@ -25,6 +26,14 @@ namespace StepExpress.WebAPI.Controllers
 				return BadRequest(result.Errors);
 			}
 			return Ok(result);
+		}
+
+	
+		[HttpPost]
+		public async Task<IActionResult> CreateSuperAdmin(SuperAdminDTO dto)
+		{
+			await _authService.CreateSuperAdminAsync(dto);
+			return Ok("Super Admin created successfully.");
 		}
 
 		[HttpPost]
