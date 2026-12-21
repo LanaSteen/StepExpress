@@ -51,5 +51,13 @@ namespace StepExpress.Infrastructure.Repositories
 			_context.Routes.Remove(route);
 		}
 
+
+		public void CompleteRoute(Route route)
+		{
+
+
+			_context.Routes.Update(route);
+		}
+
 	}
 }

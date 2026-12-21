@@ -1,4 +1,5 @@
 ﻿using StepExpress.Domain.Models.DTOs.DriverDTOs;
+using StepExpress.Domain.Models.DTOs.UserDTOs;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,6 +13,7 @@ namespace StepExpress.Application.Services.Interfaces
 		Task CreateDriverAsync(CreateDriverDTO createDriverDTO);
 		Task UpdateDriverAsync(int id, UpdateDriverDTO updateDriverDTO);
 		Task DeleteDriverAsync(int id);
+		Task<bool> LinkUserToDriver(int driverId, UserEmailDTO dto);
 
 	}
 }

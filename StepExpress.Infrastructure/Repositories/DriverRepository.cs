@@ -42,5 +42,19 @@ namespace StepExpress.Infrastructure.Repositories
 			driver.IsActive = false;
 			_context.Drivers.Update(driver);
 		}
+
+		public async Task<bool> LinkUserToDriver(int driverId, string userId)
+		{
+			var driver = await GetDriverByIdAsync(driverId);
+			if (driver == null) return false;
+
+			driver.ApplicationUserId = userId;
+			var result = _context.Drivers.Update(driver);
+			if (result != null)
+			{
+				return true;
+			}
+			return false;
+		}
 	}
 }

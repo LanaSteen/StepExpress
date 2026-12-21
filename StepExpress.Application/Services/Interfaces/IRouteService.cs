@@ -12,5 +12,7 @@ namespace StepExpress.Application.Services.Interfaces
 		Task CreateRouteAsync(CreateRouteDTO createRouteDTO);
 		Task UpdateRouteAsync(int id, UpdateRouteDTO updateRouteDTO);
 		Task DeleteRouteAsync(int id);
+	    Task CompleteRouteAsync(int id);
+		Task CompleteRouteByDriverAsync(int id);
 	}
 }

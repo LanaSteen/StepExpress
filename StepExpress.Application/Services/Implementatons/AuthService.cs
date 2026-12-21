@@ -57,6 +57,10 @@ namespace StepExpress.Application.Services.Implementatons
 			return result;
 		}
 
+		public async Task<ApplicationUser> GetUserByEmail(UserEmailDTO dto)
+		{
+			return await _userManager.FindByEmailAsync(dto.Email);
+		}
 
 
 		public async Task<AuthResponseDTO> LoginUser(LoginDTO loginDto)
@@ -80,7 +84,7 @@ namespace StepExpress.Application.Services.Implementatons
 
 
 			//  user update
-			var response = GenerateJwtToken(user);
+			var response = await GenerateJwtToken(user);
 			await _userManager.UpdateAsync(user);
 
 			return response;
@@ -119,14 +123,14 @@ namespace StepExpress.Application.Services.Implementatons
 				await _userManager.UpdateAsync(user);
 			}
 
-			var response = GenerateJwtToken(user);
+			var response = await GenerateJwtToken(user);
 			await _userManager.UpdateAsync(user);
 			return response;
 		}
 
 
 
-		private AuthResponseDTO GenerateJwtToken(ApplicationUser user)
+		private async Task<AuthResponseDTO> GenerateJwtToken(ApplicationUser user)
 		{
 			var jwtKey = _configuration["Jwt:Key"];
 			var issuer = _configuration["Jwt:Issuer"];
@@ -140,6 +144,12 @@ namespace StepExpress.Application.Services.Implementatons
 			new Claim(ClaimTypes.Email, user.Email),
 			new Claim(ClaimTypes.Name, user.UserName)
 		};
+
+			var roles = await _userManager.GetRolesAsync(user);
+			foreach (var role in roles)
+			{
+				claims.Add(new Claim(ClaimTypes.Role, role));
+			}
 
 			var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
 

@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using StepExpress.Application.Services.Interfaces;
 using StepExpress.Domain.Interfaces;
 using StepExpress.Domain.Models.DTOs.DriverDTOs;
+using StepExpress.Domain.Models.DTOs.UserDTOs;
 using StepExpress.Domain.Models.Entities;
 using System;
 using System.Collections.Generic;
@@ -14,14 +16,21 @@ namespace StepExpress.Application.Services.Implementatons
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IMapper _mapper;
 		private readonly IDriverRepository _driverRepository;
+		private readonly IAuthService _authService;
+		private readonly UserManager<ApplicationUser> _userManager;
 		public DriverService(
 			IUnitOfWork unitOfWork, 
 			IMapper mapper, 
-			IDriverRepository driverRepository)
+			IDriverRepository driverRepository,
+			IAuthService userService,
+			UserManager<ApplicationUser> userManager)
 		{
 			_unitOfWork = unitOfWork;
 			_mapper = mapper;
 			_driverRepository = driverRepository;
+			_authService = userService;
+			_userManager = userManager;
+
 		}
 
 
@@ -67,5 +76,24 @@ namespace StepExpress.Application.Services.Implementatons
 			_driverRepository.DeleteDriver(driver);
 			await _unitOfWork.SaveChangesAsync();
 		}
+
+
+		public async Task<bool> LinkUserToDriver(int driverId, UserEmailDTO dto)
+		{
+			var user = await _authService.GetUserByEmail(dto);
+
+			var result = await _driverRepository.LinkUserToDriver(driverId, user.Id);
+
+			var createRole = await _userManager.AddToRoleAsync(user, "Driver");
+
+			if (result)
+			{
+				await _unitOfWork.SaveChangesAsync();
+				return true;
+			}
+			return false;
+		}
+
+
 	}
 }

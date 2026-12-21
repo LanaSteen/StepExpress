@@ -88,5 +88,34 @@ namespace StepExpress.Application.Services.Implementatons
 			await _unitOfWork.SaveChangesAsync();
 		}
 
+
+		public async Task CompleteRouteAsync(int id)
+		{
+			var existingRoute = await _routeRepository.GetRouteById(id);
+			if (existingRoute == null)
+			{
+				throw new KeyNotFoundException($"Route with ID {id} not found.");
+			}
+			existingRoute.Completed = true;
+			_routeRepository.CompleteRoute(existingRoute);
+			await _unitOfWork.SaveChangesAsync();
+		}
+
+
+		// todo check driver email  from token
+		public async Task CompleteRouteByDriverAsync(int id)
+		{
+			var existingRoute = await _routeRepository.GetRouteById(id);
+			if (existingRoute == null)
+			{
+				throw new KeyNotFoundException($"Route with ID {id} not found.");
+			}
+
+			//existingRoute.Driver.Email
+
+			existingRoute.Completed = true;
+			_routeRepository.CompleteRoute(existingRoute);
+			await _unitOfWork.SaveChangesAsync();
+		}
 	}
 }

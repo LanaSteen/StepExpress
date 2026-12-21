@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using StepExpress.Application.Services.Interfaces;
 using StepExpress.Domain.Models.DTOs.DriverDTOs;
+using StepExpress.Domain.Models.DTOs.UserDTOs;
 
 namespace StepExpress.WebAPI.Controllers
 {
@@ -64,6 +66,19 @@ namespace StepExpress.WebAPI.Controllers
 		{
 			await _driverService.DeleteDriverAsync(id);
 			return NoContent();
+		}
+
+
+		[Authorize(Roles="SuperAdmin")]
+		[HttpPut("{driverId}")]
+		public async Task<IActionResult> LinkUserToDriver(int driverId, UserEmailDTO dto)
+		{
+			var result = await _driverService.LinkUserToDriver(driverId, dto);
+			if (result)
+			{
+				return Ok("User linked to driver successfully");
+			}
+			return BadRequest("Failed to link user to driver.");
 		}
 	}
 }
