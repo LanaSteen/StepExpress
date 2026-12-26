@@ -66,15 +66,15 @@ namespace StepExpress.Application.Services.Implementatons
 			await _unitOfWork.SaveChangesAsync();
 		}
 
-		public async Task DeleteDriverAsync(int id)
+		public async Task DeleteDriverAsync(int id, CancellationToken ct)
 		{
-			var driver = await _driverRepository.GetDriverByIdAsync(id);
+			var driver = await _driverRepository.GetDriverByIdAsync(id, ct);
 			if (driver == null)
 			{
 				throw new Exception("Driver not found");
 			}
 			_driverRepository.DeleteDriver(driver);
-			await _unitOfWork.SaveChangesAsync();
+			await _unitOfWork.SaveChangesAsync(ct);
 		}
 
 

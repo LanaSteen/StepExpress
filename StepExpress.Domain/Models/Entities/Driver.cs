@@ -8,6 +8,9 @@ namespace StepExpress.Domain.Models.Entities
 	public class Driver
 	{
 		public int Id { get; set; }
+		/// <summary>
+		/// user first name
+		/// </summary>
 		public string FirstName { get; set; }
 		
 		public string LastName { get; set; }

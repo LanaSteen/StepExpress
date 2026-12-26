@@ -17,6 +17,7 @@ namespace StepExpress.WebAPI.Controllers
 		{
 			_driverService = driverService;
 		}
+		
 
 		[HttpGet]
 		public async Task<IActionResult> GetAllDrivers()
@@ -24,7 +25,11 @@ namespace StepExpress.WebAPI.Controllers
 			var drivers = await _driverService.GetAllDriversAsync();
 			return Ok(drivers);
 		}
-
+		///<param name="id"> მძღოლის აიდი</param>
+		///<returns>მოთხოვნილი აიდის შესაბამისად მძღოლი</returns>
+		///<summary>
+		///ეს კონტროლერი მხოლოდ ადმინს შეუძლია გამოძახება
+		///</summary>
 		[HttpGet("{id}")]
 		public async Task<IActionResult> GetDriverById(int id)
 		{
@@ -33,14 +38,16 @@ namespace StepExpress.WebAPI.Controllers
 			{
 				return NotFound();
 			}
-			return Ok(driver);
+			return Ok(driver);  //200
 		}
+
+		
 
 		[HttpPost]
 		public async Task<IActionResult> CreateDriver(CreateDriverDTO createDriverDTO)
 		{
 			await _driverService.CreateDriverAsync(createDriverDTO);
-			return Created();
+			return Created();  //201
 		}
 		
 		//[HttpPut("{id}")]
@@ -62,10 +69,10 @@ namespace StepExpress.WebAPI.Controllers
 
 
 		[HttpDelete("{id}")]
-		public async Task<IActionResult> DeleteDriver(int id)
+		public async Task<IActionResult> DeleteDriver(int id, CancellationToken ct)
 		{
-			await _driverService.DeleteDriverAsync(id);
-			return NoContent();
+			await _driverService.DeleteDriverAsync(id, ct);
+			return NoContent();  // 204
 		}
 
 

@@ -16,15 +16,19 @@ namespace StepExpress.Infrastructure.Repositories
 		{
 			_context = context;
 		}
-
+		/// <summary>
+		/// gets all drivers from drivers table
+		/// </summary>
+		/// <returns>ICollection<Driver></returns>
 		public async Task<ICollection<Driver>> GetAllDriversAsync()
 		{
 			return await _context.Drivers.ToListAsync();
 		}
 
-		public async Task<Driver> GetDriverByIdAsync(int id)
+		public async Task<Driver> GetDriverByIdAsync(int id, CancellationToken ct = default)
 		{
-			return await _context.Drivers.FindAsync(id);
+
+			return await _context.Drivers.FindAsync(id, ct);
 		}
 
 		public async Task CreateDriverAsync(Driver driver)

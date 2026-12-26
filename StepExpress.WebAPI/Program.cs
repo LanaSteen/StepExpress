@@ -13,6 +13,7 @@ using StepExpress.Infrastructure;
 using StepExpress.Infrastructure.Data;
 using StepExpress.Infrastructure.Identity;
 using StepExpress.Infrastructure.Repositories;
+using StepExpress.WebAPI.Extentions;
 using System.Text;
 
 namespace StepExpress.WebAPI
@@ -30,39 +31,7 @@ namespace StepExpress.WebAPI
 			builder.Services.AddOpenApi();
 
 
-
-			/////////////////////+ swagger
-			builder.Services.AddEndpointsApiExplorer();
-			//builder.Services.AddSwaggerGen();
-			/////  added for auth
-			builder.Services.AddSwaggerGen(options =>
-			{
-				options.SwaggerDoc("v1", new OpenApiInfo
-				{
-					Title = "StepExpress API",
-					Version = "v1"
-				});
-				options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-				{
-					In = ParameterLocation.Header,
-					Description = "Please enter a valid token",
-					Name = "Authorization",
-					Type = SecuritySchemeType.Http,
-					BearerFormat = "JWT",
-					Scheme = "Bearer"
-				});
-				options.AddSecurityRequirement(document =>
-
-					new OpenApiSecurityRequirement
-					{
-						[new OpenApiSecuritySchemeReference(
-							 "Bearer",
-							 document)] = []
-					});
-
-			});
-
-
+			#region context
 
 			////////////////////  ++ context
 			builder.Services.AddDbContext<StepExpressDbContext>(options =>
@@ -71,70 +40,131 @@ namespace StepExpress.WebAPI
 				(builder.Configuration
 				.GetConnectionString("DefaultConnection"));
 			});
+			#endregion
 
 
+
+			builder.Services.AddApplicationServices();
+			builder.Services.AddAuthServices(builder.Configuration);
+			builder.Services.AddSwaggerServices();
+			builder.Services.AddCorsServices();
+
+
+			#region swagger
+
+			/////////////////////+ swagger
+			//builder.Services.AddEndpointsApiExplorer();
+			////builder.Services.AddSwaggerGen();
+			///////  added for auth
+			//builder.Services.AddSwaggerGen(options =>
+			//{
+			//	options.SwaggerDoc("v1", new OpenApiInfo
+			//	{
+			//		Title = "StepExpress API",
+			//		Version = "v1"
+			//	});
+
+			//	/////   added for summery xml
+			//	var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+			//	var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+			//	options.IncludeXmlComments(xmlPath);
+			//	/////
+
+			//	options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+			//	{
+			//		In = ParameterLocation.Header,
+			//		Description = "Please enter a valid token",
+			//		Name = "Authorization",
+			//		Type = SecuritySchemeType.Http,
+			//		BearerFormat = "JWT",
+			//		Scheme = "Bearer"
+			//	});
+			//	options.AddSecurityRequirement(document =>
+
+			//		new OpenApiSecurityRequirement
+			//		{
+			//			[new OpenApiSecuritySchemeReference(
+			//				 "Bearer",
+			//				 document)] = []
+			//		});
+
+			//});
+
+			#endregion
+
+
+
+			#region auth
 			//////////// + identity   + Role
-			builder.Services
-				.AddIdentityCore<ApplicationUser>()
-				.AddRoles<IdentityRole>()
-				.AddEntityFrameworkStores<StepExpressDbContext>();
+			//builder.Services
+			//	.AddIdentityCore<ApplicationUser>()
+			//	.AddRoles<IdentityRole>()
+			//	.AddEntityFrameworkStores<StepExpressDbContext>();
 
-			builder.Services.AddScoped<IAuthService, AuthService>();
+			//builder.Services.AddScoped<IAuthService, AuthService>();
+
+			//////// added for jwt validation
+			//var jwtKey = builder.Configuration["Jwt:Key"];
+			//builder.Services.AddAuthentication(options =>
+			//{
+			//	options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+			//	options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+			//}).AddJwtBearer(options =>
+			//{
+			//	options.TokenValidationParameters = new TokenValidationParameters
+			//	{
+			//		ValidateIssuer = true,
+			//		ValidateAudience = true,
+			//		ValidateLifetime = true,
+			//		ValidateIssuerSigningKey = true,
+			//		ValidIssuer = builder.Configuration["Jwt:Issuer"],
+			//		ValidAudience = builder.Configuration["Jwt:Audience"],
+			//		IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+			//	};
+			//});
+
+			#endregion
 
 
+			#region services
 			////////////////  ++ services
-			builder.Services.AddScoped<IDriverRepository, DriverRepository>();
+			//builder.Services.AddScoped<IDriverRepository, DriverRepository>();
 
-			builder.Services.AddScoped<IDriverService, DriverService>();
+			//builder.Services.AddScoped<IDriverService, DriverService>();
 
-			builder.Services.AddScoped<ITruckRepository, TruckRepository>();
+			//builder.Services.AddScoped<ITruckRepository, TruckRepository>();
 
-			builder.Services.AddScoped<ITruckService, TruckService>();
-			builder.Services.AddScoped<IRouteRepository, RouteRepository>();
-			builder.Services.AddScoped<IRouteService, RouteService>();
+			//builder.Services.AddScoped<ITruckService, TruckService>();
+			//builder.Services.AddScoped<IRouteRepository, RouteRepository>();
+			//builder.Services.AddScoped<IRouteService, RouteService>();
 
-			builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+			//builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-			builder.Services.AddAutoMapper( cf =>
-			{
-				  cf.AddProfile<DriverProfile>();
-				  cf.AddProfile<TruckProfile>();
-				  cf.AddProfile<RouteProfile>();
-				  cf.AddProfile<UserProfile>();
-			});
+			//builder.Services.AddAutoMapper( cf =>
+			//{
+			//	  cf.AddProfile<DriverProfile>();
+			//	  cf.AddProfile<TruckProfile>();
+			//	  cf.AddProfile<RouteProfile>();
+			//	  cf.AddProfile<UserProfile>();
+			//});
 
-			////// added for jwt validation
-			var jwtKey = builder.Configuration["Jwt:Key"];
-			builder.Services.AddAuthentication(options =>
-			{
-				options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-				options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-			}).AddJwtBearer(options =>
-			{
-				options.TokenValidationParameters = new TokenValidationParameters
-				{
-					ValidateIssuer = true,
-					ValidateAudience = true,
-					ValidateLifetime = true,
-					ValidateIssuerSigningKey = true,
-					ValidIssuer = builder.Configuration["Jwt:Issuer"],
-					ValidAudience = builder.Configuration["Jwt:Audience"],
-					IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
-				};
-			});
+			#endregion
+
+			#region cors
 
 			///////////  cors +
-			builder.Services.AddCors(options =>
+			//builder.Services.AddCors(options =>
 
-				options.AddPolicy("AllowAll", policy =>
-				{
-					policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
-				})
-			);
+			//	options.AddPolicy("AllowAll", policy =>
+			//	{
+			//		policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+			//	})
+			//);
+			#endregion
 
-				//////////////////
+			//////////////////
 
-				var app = builder.Build();
+			var app = builder.Build();
 
 			//// for frontend 
 			app.UseDefaultFiles();

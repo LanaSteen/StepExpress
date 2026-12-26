@@ -103,7 +103,7 @@ namespace StepExpress.Application.Services.Implementatons
 
 
 		// todo check driver email  from token
-		public async Task CompleteRouteByDriverAsync(int id)
+		public async Task CompleteRouteByDriverAsync(int id, string userId)
 		{
 			var existingRoute = await _routeRepository.GetRouteById(id);
 			if (existingRoute == null)
@@ -112,6 +112,10 @@ namespace StepExpress.Application.Services.Implementatons
 			}
 
 			//existingRoute.Driver.Email
+			if (existingRoute.Driver == null || existingRoute.Driver.ApplicationUserId != userId)
+			{
+				throw new UnauthorizedAccessException("You are not the owner of this route.");
+			}
 
 			existingRoute.Completed = true;
 			_routeRepository.CompleteRoute(existingRoute);

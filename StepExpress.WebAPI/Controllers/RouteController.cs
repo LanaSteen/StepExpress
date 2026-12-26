@@ -5,23 +5,27 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using StepExpress.Application.Services.Interfaces;
 using StepExpress.Domain.Models.DTOs.RouteDTOs;
+using StepExpress.Domain.Models.Entities;
 using StepExpress.Domain.Models.Enums;
+using System.Security.Claims;
 
 namespace StepExpress.WebAPI.Controllers
 {
+
+
 	//[Authorize]
 	[Route("api/[controller]/[action]")]
 	[ApiController]
 	public class RouteController : ControllerBase
 	{
 		private readonly IRouteService _routeService;
-		private readonly UserManager<IdentityUser> _userManager;
+
 		//private readonly IMapper _mapper;
 
-		public RouteController(IRouteService routeService, UserManager<IdentityUser> userManager	)
+
+		public RouteController(IRouteService routeService)
 		{
 			_routeService = routeService;
-			_userManager = userManager;
 			//_mapper = mapper;
 		}
 
@@ -73,8 +77,9 @@ namespace StepExpress.WebAPI.Controllers
 		[HttpPut("{id}")]
 		public async Task<IActionResult> CompliteRouteByDriver(int id)
 		{
-			//var claims = _userManager.GetClaimsAsync(await _userManager.GetUserAsync(User));
-			await _routeService.CompleteRouteByDriverAsync(id);
+	       var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			
+			await _routeService.CompleteRouteByDriverAsync(id, userId);
 			return NoContent();
 		}
 
