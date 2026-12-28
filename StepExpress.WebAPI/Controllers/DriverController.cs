@@ -41,7 +41,18 @@ namespace StepExpress.WebAPI.Controllers
 			return Ok(driver);  //200
 		}
 
-		
+		[HttpGet("{id}")]
+		public async Task<IActionResult> GetDriverByIdWithPhoto(int id)
+		{
+			var driver = await _driverService.GetDriverByIdWithPhotoAsync(id);
+			if (driver == null)
+			{
+				return NotFound();
+			}
+			return Ok(driver);  //200
+		}
+
+
 
 		[HttpPost]
 		public async Task<IActionResult> CreateDriver(CreateDriverDTO createDriverDTO)
@@ -86,6 +97,24 @@ namespace StepExpress.WebAPI.Controllers
 				return Ok("User linked to driver successfully");
 			}
 			return BadRequest("Failed to link user to driver.");
+		}
+
+
+
+
+		[HttpPost("{driverId}")]
+		[Consumes("multipart/form-data")]
+		public async Task<IActionResult> UploadDriverPhoto(int driverId, IFormFile file, CancellationToken cancellationToken)
+		{
+			if (file == null || file.Length == 0)
+			{
+				return BadRequest("File is required.");
+			}
+
+			await using var stream = file.OpenReadStream();
+
+			var photoUrl = await _driverService.UploadPhotoAsync(driverId, stream, file.FileName, file.ContentType, file.Length, cancellationToken);
+			return Ok(new { photoUrl });
 		}
 	}
 }

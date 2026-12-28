@@ -10,10 +10,14 @@ namespace StepExpress.Application.Services.Interfaces
 	{
 		Task<ICollection<DriverDto>> GetAllDriversAsync();
 		Task<DriverDto> GetDriverByIdAsync(int id);
+		Task<DriverWithPhotoDTO> GetDriverByIdWithPhotoAsync(int id);
 		Task CreateDriverAsync(CreateDriverDTO createDriverDTO);
 		Task UpdateDriverAsync(int id, UpdateDriverDTO updateDriverDTO);
 		Task DeleteDriverAsync(int id, CancellationToken ct);
 		Task<bool> LinkUserToDriver(int driverId, UserEmailDTO dto);
+		Task<string> UploadPhotoAsync(
+			int driverId, Stream photoStream, string fileName, string contetntType,
+			long fileLength, CancellationToken cancellation = default);
 
 	}
 }

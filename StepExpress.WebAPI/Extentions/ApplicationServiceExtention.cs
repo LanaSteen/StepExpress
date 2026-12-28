@@ -3,6 +3,7 @@ using StepExpress.Application.Services.Implementatons;
 using StepExpress.Application.Services.Interfaces;
 using StepExpress.Domain.Interfaces;
 using StepExpress.Infrastructure;
+using StepExpress.Infrastructure.FileStorage;
 using StepExpress.Infrastructure.Repositories;
 
 namespace StepExpress.WebAPI.Extentions
@@ -30,6 +31,11 @@ namespace StepExpress.WebAPI.Extentions
 				cf.AddProfile<RouteProfile>();
 				cf.AddProfile<UserProfile>();
 			});
+
+			var webRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"); // ???
+
+			services.AddScoped<IFileStorageService>(sp => new LocalFileStorageService(webRootPath));
+
 			return services;
 		}
 	}

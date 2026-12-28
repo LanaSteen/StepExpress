@@ -12,6 +12,7 @@ namespace StepExpress.Application.Profiles
 		public DriverProfile()
 		{
 			CreateMap<Driver, DriverDto>().ReverseMap();
+			CreateMap<Driver, DriverWithPhotoDTO>().ReverseMap();
 			CreateMap<CreateDriverDTO, Driver>().ReverseMap();
 			CreateMap<UpdateDriverDTO, Driver>().ReverseMap();
 		}

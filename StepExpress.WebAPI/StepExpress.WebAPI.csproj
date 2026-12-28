@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
@@ -23,6 +23,11 @@
 		<ProjectReference Include="..\StepExpress.Application\StepExpress.Application.csproj" />
 		<ProjectReference Include="..\StepExpress.Domain\StepExpress.Domain.csproj" />
 		<ProjectReference Include="..\StepExpress.Infrastructure\StepExpress.Infrastructure.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="wwwroot\drivers\" />
+	  <Folder Include="wwwroot\uploads\" />
 	</ItemGroup>
 
 </Project>

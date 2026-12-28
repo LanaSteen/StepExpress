@@ -19,6 +19,8 @@ namespace StepExpress.Domain.Models.Entities
 
 		public bool IsActive { get; set; }
 
+		public string? PhotoUrl { get; set; }
+
 		public ICollection<Route> Routes { get; set; }
 
 		public string? ApplicationUserId { get; set; }
